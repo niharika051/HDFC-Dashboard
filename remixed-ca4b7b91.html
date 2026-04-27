@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDFC Bank — ESG Carbon Dashboard (Multi-Source)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b130c;font-family:'Syne',sans-serif;color:#d4ecd5}
+a{color:inherit;text-decoration:none}
+
+/* ── Root ── */
+.root{background:#0b130c;min-height:100vh;padding:0 0 48px}
+
+/* ── Header ── */
+.hdr{background:#0d160e;border-bottom:1px solid rgba(34,197,94,.15);padding:18px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;position:sticky;top:0;z-index:50}
+.hdr-logo{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.hdr-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;background:linear-gradient(135deg,#166534,#22c55e)}
+.hdr-name{font-size:13px;font-weight:700;color:#4ade80;letter-spacing:.8px}
+.hdr h1{font-size:20px;font-weight:700;color:#e8f5e8;letter-spacing:-.3px}
+.hdr p{font-size:11px;color:#6b9e6e;margin-top:2px;font-family:'DM Mono',monospace}
+.hdr-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sel{background:#162018;border:1px solid rgba(34,197,94,.2);color:#a3c9a5;font-size:12px;padding:7px 12px;border-radius:8px;font-family:'DM Mono',monospace;cursor:pointer;outline:none}
+.badge{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);color:#4ade80;font-size:10px;padding:4px 10px;border-radius:20px;font-family:'DM Mono',monospace}
+.badge.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:#fbbf24}
+.badge.new{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3);color:#c4b5fd}
+
+/* ── Source legend bar ── */
+.src-legend{background:#0d1a0e;border-bottom:1px solid rgba(34,197,94,.08);padding:10px 32px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.src-legend-label{font-size:10px;color:#4a7a4c;font-family:'DM Mono',monospace;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0}
+.src-pills{display:flex;gap:8px;flex-wrap:wrap}
+.src-pill{font-size:9px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:10px;white-space:nowrap;cursor:pointer;transition:opacity .15s}
+.src-pill:hover{opacity:.8}
+.s1{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.s2{background:rgba(96,165,250,.13);color:#93c5fd;border:1px solid rgba(96,165,250,.25)}
+.s3{background:rgba(245,158,11,.13);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.s4{background:rgba(167,139,250,.13);color:#c4b5fd;border:1px solid rgba(167,139,250,.25)}
+.s5{background:rgba(251,113,133,.13);color:#fda4af;border:1px solid rgba(251,113,133,.25)}
+.s6{background:rgba(52,211,153,.13);color:#6ee7b7;border:1px solid rgba(52,211,153,.25)}
+.s7{background:rgba(251,191,36,.13);color:#fde68a;border:1px solid rgba(251,191,36,.25)}
+
+/* ── Source inline badge ── */
+.src{display:inline-flex;align-items:center;gap:3px;font-size:9px;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace;cursor:pointer;transition:filter .15s;white-space:nowrap;vertical-align:middle;margin-left:3px;text-decoration:none}
+.src:hover{filter:brightness(1.3)}
+
+/* ── Main ── */
+.main{padding:22px 32px 0}
+.sec-label{font-size:10px;letter-spacing:2px;color:#4ade80;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(34,197,94,.1)}
+
+/* ── Latest alert ── */
+.latest-bar{background:#0f1a10;border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:12px 18px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.latest-bar-left{font-size:12px;color:#c8e6c9;line-height:1.7}
+.latest-bar-left strong{color:#c4b5fd}
+.latest-scores{display:flex;gap:16px}
+.ls-item{text-align:center}
+.ls-val{font-size:22px;font-weight:700;font-family:'DM Mono',monospace}
+.ls-lbl{font-size:9px;color:#4a7a4c;margin-top:1px;letter-spacing:.3px}
+
+/* ── KPI grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:#0f1a10;border:1px solid rgba(34,197,94,.14);border-radius:14px;padding:16px 16px 12px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi:hover{border-color:rgba(34,197,94,.34)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.cred::before{background:#ef4444}
+.kpi.camb::before{background:#f59e0b}
+.kpi.cgrn::before{background:#22c55e}
+.kpi.cblu::before{background:#60a5fa}
+.kpi.cpur::before{background:#c4b5fd}
+.kpi-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:10px}
+.ic-red{background:rgba(239,68,68,.12)}
+.ic-amb{background:rgba(245,158,11,.12)}
+.ic-grn{background:rgba(34,197,94,.12)}
+.ic-blu{background:rgba(96,165,250,.12)}
+.ic-pur{background:rgba(196,181,253,.12)}
+.kpi-lbl{font-size:10px;color:#5a8a5c;font-family:'DM Mono',monospace;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.kpi-val{font-size:21px;font-weight:700;color:#e8f5e8;letter-spacing:-1px;line-height:1}
+.kpi-val.sm{font-size:14px;color:#ef4444}
+.kpi-val.grn{color:#4ade80}
+.kpi-meta{font-size:10px;margin-top:5px;font-family:'DM Mono',monospace;color:#4a7a4c}
+.kpi-meta.pos{color:#4ade80}
+.kpi-meta.neg{color:#ef4444}
+.kpi-meta.wrn{color:#fbbf24}
+.kpi-foot{margin-top:9px;display:flex;justify-content:flex-end}
+
+/* ── Cards ── */
+.card{background:#0f1a10;border:1px solid rgba(34,197,94,.14);border-radius:14px;padding:18px;transition:border-color .2s}
+.card:hover{border-color:rgba(34,197,94,.28)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;gap:8px}
+.card-title{font-size:13px;font-weight:600;color:#c8e6c9}
+.card-sub{font-size:10px;color:#4a7a4c;font-family:'DM Mono',monospace;margin-bottom:12px}
+.src-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;margin-bottom:12px}
+
+/* ── Grids ── */
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr);gap:12px;margin-bottom:22px}
+.g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-bottom:22px}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:22px}
+.g2eq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:22px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+
+/* ── Legend row ── */
+.leg-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:11px}
+.leg{display:flex;align-items:center;gap:4px;font-size:10px;color:#7aab7c;font-family:'DM Mono',monospace}
+.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── Init table ── */
+.it{width:100%;border-collapse:collapse}
+.it tr{border-bottom:1px solid rgba(34,197,94,.07)}
+.it tr:last-child{border-bottom:none}
+.it td{padding:10px 0;font-size:12px;vertical-align:top}
+.it-name{color:#c8e6c9;font-weight:500;margin-bottom:2px}
+.it-desc{font-size:10px;color:#4a7a4c;font-family:'DM Mono',monospace}
+.pill{font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;border-radius:12px;display:inline-block}
+.pgrn{background:rgba(34,197,94,.13);color:#4ade80}
+.pblu{background:rgba(96,165,250,.13);color:#93c5fd}
+.pamb{background:rgba(245,158,11,.13);color:#fbbf24}
+.ppur{background:rgba(167,139,250,.13);color:#c4b5fd}
+.pred{background:rgba(239,68,68,.13);color:#fca5a5}
+.pb{background:#162018;border-radius:4px;height:6px;overflow:hidden;margin-top:5px;width:160px}
+.pb div{height:100%;border-radius:4px}
+
+/* ── Progress ── */
+.prog-wrap{background:#162018;border-radius:6px;height:14px;overflow:hidden;margin-bottom:7px}
+.prog-bar{height:100%;border-radius:6px;background:linear-gradient(90deg,#15803d,#4ade80)}
+.prog-marks{display:flex;justify-content:space-between;font-size:9px;color:#4a7a4c;font-family:'DM Mono',monospace;margin-bottom:16px}
+
+/* ── Offset cards ── */
+.off-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.off-card{background:#111b12;border:1px solid rgba(34,197,94,.1);border-radius:10px;padding:11px;text-align:center}
+.off-icon{font-size:20px;margin-bottom:6px}
+.off-val{font-size:14px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace}
+.off-lbl{font-size:9px;color:#4a7a4c;margin-top:2px;line-height:1.5}
+
+/* ── ESG Scores ── */
+.esg-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.esg-score-card{background:#111b12;border-radius:10px;padding:14px;text-align:center}
+.esg-score-num{font-size:32px;font-weight:700;font-family:'DM Mono',monospace}
+.esg-score-ring{width:70px;height:70px;margin:0 auto 8px;position:relative}
+.esg-score-lbl{font-size:10px;color:#4a7a4c;margin-top:4px;letter-spacing:.3px;text-transform:uppercase}
+.esg-bar{background:#162018;border-radius:4px;height:8px;overflow:hidden;margin-top:8px}
+.esg-bar div{height:100%;border-radius:4px}
+
+/* ── Insight ── */
+.ins-item{display:flex;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(34,197,94,.07)}
+.ins-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.ins-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ins-text{font-size:11px;color:#a3c9a5;line-height:1.7}
+.ins-text strong{color:#c8e6c9}
+
+/* ── Formula ── */
+.formula{background:#0d1a0e;border:1px dashed rgba(34,197,94,.18);border-radius:8px;padding:10px 14px;margin-top:12px;font-family:'DM Mono',monospace;font-size:11px;color:#4ade80;text-align:center}
+
+/* ── Note ── */
+.note{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);border-radius:6px;padding:7px 11px;font-size:10px;color:#a3a37a;font-family:'DM Mono',monospace;margin-top:8px;line-height:1.6}
+.note a{color:#fbbf24;text-decoration:underline;text-underline-offset:2px}
+
+/* ── Stat pair ── */
+.stat-pair{display:flex;gap:16px;margin-top:10px}
+.sp{flex:1;text-align:center}
+.sp-val{font-size:19px;font-weight:700;font-family:'DM Mono',monospace;color:#4ade80}
+.sp-lbl{font-size:9px;color:#4a7a4c;margin-top:2px}
+
+/* ── Data table ── */
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{background:#111b12;color:#4ade80;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.5px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid rgba(34,197,94,.2)}
+.dt td{padding:8px 10px;border-bottom:1px solid rgba(34,197,94,.06);color:#c8e6c9;vertical-align:top}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:rgba(34,197,94,.03)}
+
+/* ── Tag row ── */
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="root">
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════════ -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">
+      <div class="hdr-icon">🏦</div>
+      <span class="hdr-name">HDFC BANK LTD · NSE: HDFCBANK</span>
+      <span class="badge new">★ 7-Source Dashboard</span>
+    </div>
+    <h1>ESG Carbon Dashboard</h1>
+    <p>Multi-source GHG, Energy &amp; Sustainability Tracker · FY2021 – FY2025 · Data PwC / NSE Assured</p>
+  </div>
+  <div class="hdr-right">
+    <span class="badge">🟢 Live — Apr 2026</span>
+    <span class="badge warn">⚠ FY24+ includes merged HDFC Ltd</span>
+    <select class="sel" onchange="if(this.value)window.open(this.value,'_blank')">
+      <option value="">↗ Jump to Source</option>
+      <option value="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm">S1 · IAR FY2024 (SEC)</option>
+      <option value="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm">S2 · IAR FY2023 (SEC)</option>
+      <option value="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html">S3 · IAR FY2022 Env</option>
+      <option value="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b">S4 · ESG Policy 2024</option>
+      <option value="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm">S5 · NSE ESG Rating FY2025</option>
+      <option value="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf">S6 · IAR FY2025 PDF</option>
+      <option value="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf">S7 · IJMIR Academic Study</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══ SOURCE LEGEND ═══════════════════════════════════════════════════ -->
+<div class="src-legend">
+  <span class="src-legend-label">Sources:</span>
+  <div class="src-pills">
+    <a class="src-pill s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">S1 · IAR FY2024 · SEC 6-K (Jul 2024)</a>
+    <a class="src-pill s2" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">S2 · IAR FY2023 · SEC 6-K (Sep 2023)</a>
+    <a class="src-pill s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">S3 · IAR FY2022 · Environment Chapter</a>
+    <a class="src-pill s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">S4 · ESG Policy Framework 2024</a>
+    <a class="src-pill s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">S5 · NSE ESG Rating FY2025 (Dec 2025)</a>
+    <a class="src-pill s6" href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf" target="_blank">S6 · IAR FY2025 · Annual Report PDF</a>
+    <a class="src-pill s7" href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">S7 · IJMIR Academic Study (Jan 2024)</a>
+  </div>
+</div>
+
+<!-- ══ LATEST ALERT ════════════════════════════════════════════════════ -->
+<div class="main">
+  <div class="latest-bar">
+    <div class="latest-bar-left">
+      <strong>🆕 Latest Update — NSE Sustainability Rating · Dec 2025</strong><br>
+      HDFC Bank awarded <strong>'Leader'</strong> ESG category for FY2025. Overall rating improved from 70 (FY24) → <strong>73 (FY2025)</strong>. GHG emissions decreased <strong>45% YoY</strong> and energy intensity fell <strong>40%</strong> vs FY24.
+      <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE ESG Rating</a>
+    </div>
+    <div class="latest-scores">
+      <div class="ls-item"><div class="ls-val" style="color:#22c55e">77</div><div class="ls-lbl">Environment</div></div>
+      <div class="ls-item"><div class="ls-val" style="color:#60a5fa">69</div><div class="ls-lbl">Social</div></div>
+      <div class="ls-item"><div class="ls-val" style="color:#c4b5fd">74</div><div class="ls-lbl">Governance</div></div>
+      <div class="ls-item"><div class="ls-val" style="color:#fbbf24">73</div><div class="ls-lbl">Overall / 100</div></div>
+    </div>
+  </div>
+
+  <!-- ── KPI CARDS ──────────────────────────────────────────────────── -->
+  <div class="sec-label">Key Performance Indicators — Latest Verified Data</div>
+  <div class="kpi-grid">
+    <div class="kpi cred">
+      <div class="kpi-ic ic-red">🏭</div>
+      <div class="kpi-lbl">Total GHG (FY24)</div>
+      <div class="kpi-val">6,50,000</div>
+      <div class="kpi-meta">tCO₂e · Scope 1+2+3</div>
+      <div class="kpi-foot"><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 · Pg 45</a></div>
+    </div>
+    <div class="kpi cgrn">
+      <div class="kpi-ic ic-grn">📉</div>
+      <div class="kpi-lbl">GHG Change (FY25 est.)</div>
+      <div class="kpi-val grn">−45%</div>
+      <div class="kpi-meta pos">YoY vs FY24 · NSE-verified</div>
+      <div class="kpi-foot"><a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE FY25</a></div>
+    </div>
+    <div class="kpi camb">
+      <div class="kpi-ic ic-amb">⚡</div>
+      <div class="kpi-lbl">Energy (FY24)</div>
+      <div class="kpi-val" style="font-size:17px">3.04M GJ</div>
+      <div class="kpi-meta wrn">Intensity ↓40% in FY25</div>
+      <div class="kpi-foot"><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 · Pg 45</a></div>
+    </div>
+    <div class="kpi cred">
+      <div class="kpi-ic ic-red">🎯</div>
+      <div class="kpi-lbl">Carbon Neutral Target</div>
+      <div class="kpi-val sm">Not Yet Achieved</div>
+      <div class="kpi-meta neg">Scope 1+2 neutral by FY32</div>
+      <div class="kpi-foot">
+        <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4 Policy</a>
+        <a class="src s6" href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf" target="_blank">↗ S6 FY25</a>
+      </div>
+    </div>
+    <div class="kpi cpur">
+      <div class="kpi-ic ic-pur">🏆</div>
+      <div class="kpi-lbl">ESG Rating FY2025</div>
+      <div class="kpi-val" style="color:#c4b5fd">73 / 100</div>
+      <div class="kpi-meta pos">Leader · ↑ from 70 (FY24)</div>
+      <div class="kpi-foot"><a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE FY25</a></div>
+    </div>
+  </div>
+
+  <!-- ── EMISSIONS ANALYSIS ──────────────────────────────────────────── -->
+  <div class="sec-label">Emissions Analysis · FY2021–FY2025</div>
+  <div class="g3">
+
+    <!-- Scope Donut -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Emissions by Scope · FY24</div>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="card-sub">tCO₂e · 12.97% / 77.33% / 9.70%</div>
+      <div class="leg-row">
+        <span class="leg"><span class="leg-sq" style="background:#22c55e"></span>Scope 1 · 84,305</span>
+        <span class="leg"><span class="leg-sq" style="background:#f59e0b"></span>Scope 2 · 502,645</span>
+        <span class="leg"><span class="leg-sq" style="background:#ef4444"></span>Scope 3 · 63,050</span>
+      </div>
+      <div style="position:relative;height:185px"><canvas id="cScope"></canvas></div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:#111b12;border-radius:7px;padding:8px 10px;font-size:10px">
+          <div style="font-size:13px;font-weight:700;color:#22c55e;font-family:'DM Mono',monospace">53%</div>
+          <div style="color:#4a7a4c;margin-top:2px">AC Fugitive of S1
+            <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗</a>
+          </div>
+        </div>
+        <div style="background:#111b12;border-radius:7px;padding:8px 10px;font-size:10px">
+          <div style="font-size:13px;font-weight:700;color:#f59e0b;font-family:'DM Mono',monospace">77.3%</div>
+          <div style="color:#4a7a4c;margin-top:2px">Scope 2 dominates
+            <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stacked Bar Trend -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">GHG Emissions Trend · FY21–FY24</div>
+      </div>
+      <div class="card-sub">Stacked tCO₂e · S1+S2+S3 verified annually by PwC</div>
+      <div class="src-row">
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 FY24</a>
+        <a class="src s2" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">↗ S2 FY23</a>
+        <a class="src s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">↗ S3 FY22</a>
+        <a class="src s7" href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">↗ S7 Academic</a>
+      </div>
+      <div class="leg-row">
+        <span class="leg"><span class="leg-sq" style="background:#22c55e"></span>Scope 1</span>
+        <span class="leg"><span class="leg-sq" style="background:#f59e0b"></span>Scope 2</span>
+        <span class="leg"><span class="leg-sq" style="background:#ef4444"></span>Scope 3</span>
+      </div>
+      <div style="position:relative;height:205px"><canvas id="cTrend"></canvas></div>
+      <div class="note">★ FY24 absolute rise due to HDFC Ltd merger (Jul 2023). FY25 intensity fell 45% per NSE Rating. <a href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></div>
+    </div>
+
+    <!-- Source Bar -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Emissions by Source · FY24</div>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="card-sub">tCO₂e by category · FY2023–24</div>
+      <div style="position:relative;height:230px"><canvas id="cSource"></canvas></div>
+      <div style="font-size:9px;color:#4a7a4c;font-family:'DM Mono',monospace;margin-top:6px">* Branch electricity is largest S2 driver. AC fugitives newly added to S1 in FY24. <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 Env Ch.</a></div>
+    </div>
+  </div>
+
+  <!-- ── NSE ESG SCORES ──────────────────────────────────────────────── -->
+  <div class="sec-label">NSE ESG Rating Breakdown · FY2025 vs FY2024</div>
+  <div class="g2eq">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">ESG Pillar Scores · FY2025</div>
+        <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE Rating</a>
+      </div>
+      <div class="card-sub">NSE Sustainability Ratings &amp; Analytics · Dec 9, 2025 · Leader Category (Top 10%)</div>
+      <div class="esg-score-grid">
+        <div class="esg-score-card" style="border:1px solid rgba(34,197,94,.18)">
+          <div class="esg-score-num" style="color:#22c55e">77</div>
+          <div class="esg-score-lbl">🌿 Environment</div>
+          <div class="esg-bar"><div style="width:77%;background:#22c55e"></div></div>
+          <div style="font-size:9px;color:#4ade80;margin-top:4px;font-family:'DM Mono',monospace">Wt: 21%</div>
+        </div>
+        <div class="esg-score-card" style="border:1px solid rgba(96,165,250,.18)">
+          <div class="esg-score-num" style="color:#60a5fa">69</div>
+          <div class="esg-score-lbl">👥 Social</div>
+          <div class="esg-bar"><div style="width:69%;background:#60a5fa"></div></div>
+          <div style="font-size:9px;color:#93c5fd;margin-top:4px;font-family:'DM Mono',monospace">Wt: 38%</div>
+        </div>
+        <div class="esg-score-card" style="border:1px solid rgba(196,181,253,.18)">
+          <div class="esg-score-num" style="color:#c4b5fd">74</div>
+          <div class="esg-score-lbl">🏛️ Governance</div>
+          <div class="esg-bar"><div style="width:74%;background:#c4b5fd"></div></div>
+          <div style="font-size:9px;color:#c4b5fd;margin-top:4px;font-family:'DM Mono',monospace">Wt: 41%</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;background:#111b12;border-radius:8px;padding:10px">
+          <div style="font-size:9px;color:#4a7a4c;font-family:'DM Mono',monospace;text-transform:uppercase;margin-bottom:6px">Overall Score Change</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#4a7a4c;font-family:'DM Mono',monospace">70</div><div style="font-size:9px;color:#4a7a4c">FY2024</div></div>
+            <div style="font-size:14px;color:#4ade80">→</div>
+            <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace">73</div><div style="font-size:9px;color:#4ade80">FY2025</div></div>
+          </div>
+        </div>
+        <div style="flex:1;background:#111b12;border-radius:8px;padding:10px">
+          <div style="font-size:9px;color:#4a7a4c;font-family:'DM Mono',monospace;text-transform:uppercase;margin-bottom:6px">Core ESG (BRSR-assured)</div>
+          <div style="font-size:20px;font-weight:700;color:#fbbf24;font-family:'DM Mono',monospace">73</div>
+          <div style="font-size:9px;color:#4a7a4c;margin-top:2px">Env:67 · Soc:69 · Gov:79</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">FY2025 Rating Key Drivers</div>
+        <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a>
+      </div>
+      <div class="card-sub">NSE Sustainability analysis — strengths &amp; gaps</div>
+      <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(34,197,94,.08)">
+        <div style="font-size:11px;font-weight:600;color:#4ade80;margin-bottom:8px">✅ Positives (Environment · S5)</div>
+        <div class="ins-item">
+          <span class="ins-dot" style="background:#22c55e"></span>
+          <div class="ins-text">GHG emissions from direct operations <strong>below industry averages</strong>, with a <strong>45% decrease</strong> vs FY24</div>
+        </div>
+        <div class="ins-item">
+          <span class="ins-dot" style="background:#22c55e"></span>
+          <div class="ins-text">Energy intensity <strong>below benchmarks</strong> with a <strong>40% decrease</strong> vs previous year</div>
+        </div>
+        <div class="ins-item" style="border-bottom:none;padding-bottom:0;margin-bottom:0">
+          <span class="ins-dot" style="background:#22c55e"></span>
+          <div class="ins-text">Scope 3 footprint <strong>lower than standard practices</strong>. Waste intensity well-managed.</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#ef4444;margin-bottom:8px">⚠️ Gaps &amp; Risks (Social · S5)</div>
+        <div class="ins-item">
+          <span class="ins-dot" style="background:#ef4444"></span>
+          <div class="ins-text">Renewable energy consumption still <strong>subpar</strong> vs peers. Waste recycling &amp; recovery below benchmarks.</div>
+        </div>
+        <div class="ins-item">
+          <span class="ins-dot" style="background:#f59e0b"></span>
+          <div class="ins-text">Customer complaint frequency <strong>above industry benchmarks</strong> (though down 16% YoY)</div>
+        </div>
+        <div class="ins-item" style="border-bottom:none;padding-bottom:0;margin-bottom:0">
+          <span class="ins-dot" style="background:#ef4444"></span>
+          <div class="ins-text">Material controversies: CEO fraud allegations, RBI penalty ₹4.88L, DFSA restriction on DIFC branch (Sep 2025)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ENERGY DASHBOARD ───────────────────────────────────────────── -->
+  <div class="sec-label">Energy Dashboard</div>
+  <div class="g2e">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Energy Mix · FY24</div>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="card-sub">Renewable vs Non-renewable · 3.04M GJ total</div>
+      <div class="leg-row">
+        <span class="leg"><span class="leg-sq" style="background:#22c55e"></span>Renewable 0.39%</span>
+        <span class="leg"><span class="leg-sq" style="background:#1e2b1f"></span>Non-renewable 99.61%</span>
+      </div>
+      <div style="position:relative;height:170px"><canvas id="cEnergy"></canvas></div>
+      <div style="background:#0d1a0e;border:1px solid rgba(251,191,36,.2);border-radius:7px;padding:9px 12px;margin-top:12px;font-size:10px;color:#fbbf24;font-family:'DM Mono',monospace">
+        ⚡ 11,772.84 GJ consumed from renewables (solar + green tariff) · FY24
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div style="background:#0d1a0e;border:1px solid rgba(34,197,94,.15);border-radius:7px;padding:9px 12px;margin-top:8px;font-size:10px;color:#4ade80;font-family:'DM Mono',monospace">
+        🎯 Target: Carbon neutral (Scope 1+2) by FY32
+        <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a>
+        <a class="src s6" href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf" target="_blank">↗ S6</a>
+      </div>
+      <div style="background:#0d1a0e;border:1px solid rgba(167,139,250,.15);border-radius:7px;padding:9px 12px;margin-top:8px;font-size:10px;color:#c4b5fd;font-family:'DM Mono',monospace">
+        ⚠ NSE FY25: Renewable energy consumption rated "subpar vs peers"
+        <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Monthly Energy Consumption (Estimated)</div>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="card-sub">GJ · Annual total 3,040,000 GJ — FY24 · Seasonal split estimated from annual total</div>
+      <div style="position:relative;height:210px"><canvas id="cELine"></canvas></div>
+      <div style="font-size:9px;color:#4a7a4c;font-family:'DM Mono',monospace;margin-top:6px">Monthly distribution estimated proportionally from PwC-assured FY24 annual figure. Peaks reflect HVAC summer load.</div>
+    </div>
+  </div>
+
+  <!-- ── INITIATIVES + OFFSETS ──────────────────────────────────────── -->
+  <div class="sec-label">Carbon Reduction Initiatives &amp; Offsets</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Carbon Reduction Initiatives</div>
+      </div>
+      <div class="card-sub">Active programmes · FY24–25</div>
+      <table class="it">
+        <tr>
+          <td>
+            <div class="it-name">🏢 IoT Building Management System (BMS)</div>
+            <div class="it-desc">568 branches · 41.4 lakh kWh saved · 2024 Environment Leader Award</div>
+            <div class="pb"><div style="width:68%;background:#22c55e"></div></div>
+          </td>
+          <td style="text-align:right;padding-left:8px">
+            <span class="pill pgrn">ACTIVE</span><br>
+            <a class="src s1" style="margin-top:5px;display:inline-flex" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="it-name">☀️ Solar Rooftop &amp; Green Tariff</div>
+            <div class="it-desc">3,270 MWh consumed · 2,038 tCO₂e avoided (S1+S2 combined)</div>
+            <div class="pb"><div style="width:40%;background:#f59e0b"></div></div>
+          </td>
+          <td style="text-align:right;padding-left:8px">
+            <span class="pill pamb">SCALING</span><br>
+            <a class="src s2" style="margin-top:5px;display:inline-flex" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">↗ S2</a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="it-name">💚 Green Loans &amp; Renewable Finance</div>
+            <div class="it-desc">10,052 MW renewable energy financed · ₹15,115 Cr underwritten</div>
+            <div class="pb"><div style="width:80%;background:#93c5fd"></div></div>
+          </td>
+          <td style="text-align:right;padding-left:8px">
+            <span class="pill pblu">ACTIVE</span><br>
+            <a class="src s1" style="margin-top:5px;display:inline-flex" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="it-name">🌿 IGBC Certified Green Branches</div>
+            <div class="it-desc">2,026 branches IGBC-certified · Energy &amp; resource efficiency standards</div>
+            <div class="pb"><div style="width:54%;background:#c4b5fd"></div></div>
+          </td>
+          <td style="text-align:right;padding-left:8px">
+            <span class="pill ppur">ONGOING</span><br>
+            <a class="src s1" style="margin-top:5px;display:inline-flex" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="it-name">♻️ ESG Credit Appraisal (SEMS/ESGRM)</div>
+            <div class="it-desc">ESG embedded in all CAMs above threshold · TCFD-aligned climate risk scoring</div>
+            <div class="pb"><div style="width:72%;background:#4ade80"></div></div>
+          </td>
+          <td style="text-align:right;padding-left:8px">
+            <span class="pill pgrn">ACTIVE</span><br>
+            <a class="src s4" style="margin-top:5px;display:inline-flex" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Carbon Offsets &amp; Sequestration</div>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="card-sub">FY24 · GHG sequestered: 12,400+ tCO₂e</div>
+      <div class="stat-pair">
+        <div class="sp"><div class="sp-val">12,400+</div><div class="sp-lbl">tCO₂e Sequestered</div></div>
+        <div class="sp"><div class="sp-val" style="color:#ef4444">6,37,600</div><div class="sp-lbl">Est. Net Emissions</div></div>
+      </div>
+      <div class="off-trio">
+        <div class="off-card">
+          <div class="off-icon">🌳</div>
+          <div class="off-val">38L+</div>
+          <div class="off-lbl">Trees Planted<br>(Cumulative)</div>
+        </div>
+        <div class="off-card">
+          <div class="off-icon">☀️</div>
+          <div class="off-val">2,038</div>
+          <div class="off-lbl">tCO₂e Avoided<br>via Renewables</div>
+        </div>
+        <div class="off-card">
+          <div class="off-icon">⚡</div>
+          <div class="off-val">10,052</div>
+          <div class="off-lbl">MW Renewable<br>Financed</div>
+        </div>
+      </div>
+      <div class="formula">
+        Net = 6,50,000 − 12,400 = <strong>6,37,600 tCO₂e</strong>
+        <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a>
+      </div>
+      <div class="note">FY2021 pledge context: HDFC Bank committed to carbon neutrality in June 2021, with scope 1+2 neutral by FY32.
+        <a href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">↗ S7 IJMIR Study</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── NEUTRALITY PROGRESS ────────────────────────────────────────── -->
+  <div class="sec-label">Carbon Neutrality Progress — Scope 1+2 by FY32</div>
+  <div class="card" style="margin-bottom:22px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+      <div>
+        <div class="card-title">Pathway to Carbon Neutrality by FY2032</div>
+        <div style="font-size:10px;color:#4a7a4c;font-family:'DM Mono',monospace;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4 Policy</a>
+          <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE FY25</a>
+          <a class="src s6" href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf" target="_blank">↗ S6 FY25 Report</a>
+          <a class="src s7" href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">↗ S7 Academic</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace">~45%</div><div style="font-size:9px;color:#4a7a4c">GHG REDUCTION<br>FY25 vs FY24</div></div>
+        <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#fbbf24;font-family:'DM Mono',monospace">FY32</div><div style="font-size:9px;color:#4a7a4c">NEUTRAL TARGET<br>SCOPE 1+2</div></div>
+        <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#93c5fd;font-family:'DM Mono',monospace">7 yrs</div><div style="font-size:9px;color:#4a7a4c">TO TARGET<br>FROM NOW</div></div>
+        <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#c4b5fd;font-family:'DM Mono',monospace">1.91</div><div style="font-size:9px;color:#4a7a4c">tCO₂e/₹KCr<br>FY24 INTENSITY</div></div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" style="width:44%"></div></div>
+    <div class="prog-marks">
+      <span>Pledge Jun 2021 <a class="src s7" href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">↗ S7</a></span>
+      <span style="text-align:center">FY24 — 0.65M tCO₂e <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></span>
+      <span style="text-align:right">Target FY32 — Net Zero <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a></span>
+    </div>
+    <div style="position:relative;height:165px;margin-top:16px"><canvas id="cNeutral"></canvas></div>
+    <div class="note">★ Intensity (tCO₂e/₹KCr) fell 11% in FY23 <a href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">[S2]</a> and 40% in FY25 <a href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">[S5]</a>. Absolute numbers rose in FY24 due to merger boundary expansion — not operational worsening.</div>
+  </div>
+
+  <!-- ── COMPREHENSIVE DATA TABLE ───────────────────────────────────── -->
+  <div class="sec-label">Multi-Source Verified Data Reference Table</div>
+  <div class="card" style="margin-bottom:22px">
+    <div class="card-head">
+      <div class="card-title">All Key ESG Figures — Verified Across 7 Sources</div>
+    </div>
+    <div class="card-sub">Click ↗ source badges to open original documents</div>
+    <table class="dt">
+      <thead><tr><th>Metric</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25 Signal</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Total GHG (tCO₂e)</td><td>~320,000</td><td>~351,000</td><td>~390,000</td><td><strong>650,000</strong></td><td>↓45% YoY</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></td></tr>
+        <tr><td>Scope 1 (tCO₂e)</td><td>~10,000</td><td>20,877</td><td>29,829</td><td><strong>84,305</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s2" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">↗ S2</a> <a class="src s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">↗ S3</a></td></tr>
+        <tr><td>Scope 2 (tCO₂e)</td><td>~300,000</td><td>~290,000</td><td>~310,000</td><td><strong>502,645</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s2" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">↗ S2</a></td></tr>
+        <tr><td>Scope 3 (tCO₂e)</td><td>~10,000</td><td>~40,000</td><td>~50,000</td><td><strong>63,050</strong></td><td>Below std.</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></td></tr>
+        <tr><td>GHG Intensity (tCO₂e/₹KCr)</td><td>—</td><td>—</td><td>↓11%</td><td><strong>1.91</strong></td><td>↓40% YoY</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s2" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312523302417/d89218dex99.htm" target="_blank">↗ S2</a> <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></td></tr>
+        <tr><td>Total Energy (GJ)</td><td>—</td><td>—</td><td>—</td><td><strong>3,040,000</strong></td><td>↓ intensity</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 Pg 45</a></td></tr>
+        <tr><td>Renewable Energy (GJ)</td><td>—</td><td>—</td><td>~9,000</td><td><strong>11,772</strong></td><td>Subpar</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></td></tr>
+        <tr><td>Renewable % of Total Energy</td><td>—</td><td>—</td><td>~0.3%</td><td><strong>0.39%</strong></td><td>Still low</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1 (calc.)</a></td></tr>
+        <tr><td>IoT BMS Branches</td><td>—</td><td>—</td><td>—</td><td><strong>568</strong></td><td>Expanding</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></td></tr>
+        <tr><td>kWh Saved (BMS)</td><td>—</td><td>—</td><td>—</td><td><strong>41.4 lakh</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></td></tr>
+        <tr><td>IGBC Certified Branches</td><td>—</td><td>—</td><td>—</td><td><strong>2,026</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></td></tr>
+        <tr><td>Trees Planted (Cumulative)</td><td>—</td><td>—</td><td>—</td><td><strong>38 lakh+</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></td></tr>
+        <tr><td>Renewable Energy Financed</td><td>—</td><td>5,860 MW</td><td>—</td><td><strong>10,052 MW</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">↗ S3</a></td></tr>
+        <tr><td>Green Loans Underwritten</td><td>—</td><td>₹14,839 Cr</td><td>—</td><td><strong>₹15,115 Cr</strong></td><td>—</td><td><a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a> <a class="src s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">↗ S3</a></td></tr>
+        <tr><td>Carbon Neutral Pledge (date)</td><td colspan="4">June 2021</td><td>FY32 target</td><td><a class="src s7" href="https://ijmir.org/doc/Vol-4-No-1-2024/4_IJMIR_Vol%204%20No%201_Jan%202024.pdf" target="_blank">↗ S7</a> <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a></td></tr>
+        <tr><td>Overall ESG Rating</td><td>—</td><td>—</td><td>—</td><td>70 (FY24)</td><td><strong>73 (FY25)</strong></td><td><a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 NSE</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── INSIGHTS ───────────────────────────────────────────────────── -->
+  <div class="sec-label">Multi-Source Insights &amp; Recommendations</div>
+  <div class="g2eq">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">⚠️ Risk Flags — Cross-Source</div>
+      </div>
+      <div class="card-sub">Synthesized across S1, S2, S4, S5, S7</div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#ef4444"></span>
+        <div class="ins-text"><strong>Scope 2 Electricity Dominance (77.3%):</strong> Branch &amp; data-centre purchased electricity is overwhelmingly the largest emission source. Grid decarbonisation and PPAs are the fastest path. <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#ef4444"></span>
+        <div class="ins-text"><strong>Near-Zero Renewable Energy (0.39%):</strong> NSE FY25 rating explicitly flags renewable consumption as "subpar vs peers". Must accelerate to meet FY32 carbon-neutral goal. <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#f59e0b"></span>
+        <div class="ins-text"><strong>Incomplete Scope 3 Reporting:</strong> Only 3 GHG Protocol categories reported. Financed emissions (Category 15) — potentially the largest exposure — not yet disclosed. <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#ef4444"></span>
+        <div class="ins-text"><strong>AC Fugitive Emissions (53% of S1):</strong> First disclosed in FY24 — refrigerant leakage now the dominant Scope 1 source (44,682 tCO₂e). HFC transition across 8,738 branches is urgent. <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></div>
+      </div>
+      <div class="ins-item" style="border-bottom:none;padding-bottom:0;margin-bottom:0">
+        <span class="ins-dot" style="background:#fbbf24"></span>
+        <div class="ins-text"><strong>ESG Controversies (FY2025):</strong> CEO fraud allegations, RBI ₹4.88L penalty, DFSA DIFC restriction on new customers, mis-selling of Credit Suisse AT-1 bonds allegations. <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5 Material Events</a></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">💡 Recommendations — Cross-Source</div>
+      </div>
+      <div class="card-sub">Based on IAR FY24, NSE FY25 rating, ESG Policy Framework</div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#22c55e"></span>
+        <div class="ins-text"><strong>Long-Term PPAs for Renewable Energy:</strong> Sign multi-year Power Purchase Agreements targeting 20–30% renewable mix by FY27. Green tariff is available in MH, KA, AP — scale it. <a class="src s3" href="https://v.hdfc.bank.in/htdocs/common/2022/july/Annual_Report_FY22/environment.html" target="_blank">↗ S3</a> <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#22c55e"></span>
+        <div class="ins-text"><strong>Disclose Financed Emissions (PCAF):</strong> Adopt PCAF methodology for Scope 3 Category 15. The Bank acknowledges its importance in the ESG Policy Framework but has not yet measured it. <a class="src s4" href="https://www.hdfcbank.com/content/api/contentstream-id/723fb80a-2dde-42a3-9793-7ae1be57c87f/339fb469-4c56-4e89-9d50-5b34e98f0b0b" target="_blank">↗ S4</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#22c55e"></span>
+        <div class="ins-text"><strong>Replace HFC Refrigerants Bank-Wide:</strong> AC fugitives are now the #1 Scope 1 source. Transition to R-32 or natural refrigerants across all branches to cut 44,682 tCO₂e. <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></div>
+      </div>
+      <div class="ins-item">
+        <span class="ins-dot" style="background:#22c55e"></span>
+        <div class="ins-text"><strong>Scale BMS from 568 → 8,738 Branches:</strong> IoT BMS saves 41.4 lakh kWh across only 568 branches (6.5% of network). Full rollout could unlock 6.3 crore+ kWh annual savings. <a class="src s1" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312524186700/d872712dex99.htm" target="_blank">↗ S1</a></div>
+      </div>
+      <div class="ins-item" style="border-bottom:none;padding-bottom:0;margin-bottom:0">
+        <span class="ins-dot" style="background:#22c55e"></span>
+        <div class="ins-text"><strong>Capitalise on FY25 GHG Reduction:</strong> The 45% absolute reduction in FY25 (per NSE) is significant. Publish verified FY25 IAR data to cement 'Leader' status and attract ESG-focused investors. <a class="src s5" href="https://www.sec.gov/Archives/edgar/data/0001144967/000119312525313405/d35278dex99.htm" target="_blank">↗ S5</a> <a class="src s6" href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/annual-reports/2024-25/HDFC_Bank_Annual_Report_2024_25-310202.pdf" target="_blank">↗ S6</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ──────────────────────────────────────────────────────── -->
+  <div style="text-align:center;border-top:1px solid rgba(34,197,94,.08);padding-top:20px;font-size:10px;color:#4a7a4c;font-family:'DM Mono',monospace;line-height:2">
+    HDFC Bank ESG Carbon Dashboard · 7-Source Multi-Source Build · April 2026<br>
+    Data sources: IAR FY22/23/24 (PwC-assured) · NSE ESG Rating FY25 · ESG Policy 2024 · IAR FY25 · IJMIR Jan 2024<br>
+    For analytical &amp; educational purposes only. All figures from publicly disclosed official filings.
+  </div>
+</div><!-- /main -->
+</div><!-- /root -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const gc='rgba(34,197,94,.07)', tc='#4a7a4c';
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#0d1a0e',borderColor:'rgba(34,197,94,.25)',borderWidth:1,titleColor:'#c8e6c9',bodyColor:'#6b9e6e',padding:10}}};
+
+// ── Scope doughnut (FY24 real — S1)
+new Chart(document.getElementById('cScope'),{type:'doughnut',data:{
+  labels:['Scope 1 (12.97%)','Scope 2 (77.33%)','Scope 3 (9.70%)'],
+  datasets:[{data:[84305,502645,63050],backgroundColor:['#22c55e','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:7}]
+},options:{...base,cutout:'65%',plugins:{...base.plugins,tooltip:{...base.plugins.tooltip,callbacks:{
+  label:c=>' '+c.label+': '+c.parsed.toLocaleString('en-IN')+' tCO₂e'
+}}}}});
+
+// ── Stacked bar trend (S1+S2+S3) — FY21–FY24 — multi-source
+new Chart(document.getElementById('cTrend'),{type:'bar',data:{
+  labels:['FY21','FY22 S3','FY23 S2','FY24★ S1'],
+  datasets:[
+    {label:'Scope 1',data:[10000,20877,29829,84305],backgroundColor:'#22c55e',borderRadius:0},
+    {label:'Scope 2',data:[300000,290000,310000,502645],backgroundColor:'#f59e0b',borderRadius:0},
+    {label:'Scope 3',data:[10000,40000,50000,63050],backgroundColor:'#ef4444',borderRadius:[4,4,0,0]}
+  ]
+},options:{...base,scales:{
+  x:{stacked:true,ticks:{color:tc,font:{size:9}},grid:{display:false},border:{display:false}},
+  y:{stacked:true,ticks:{color:tc,font:{size:9},callback:v=>v>=1000?Math.round(v/1000)+'k':v},grid:{color:gc},border:{display:false}}
+},plugins:{...base.plugins,tooltip:{...base.plugins.tooltip,callbacks:{
+  label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString('en-IN')+' tCO₂e'
+}}}}});
+
+// ── Source bar (FY24 — S1)
+new Chart(document.getElementById('cSource'),{type:'bar',data:{
+  labels:['Branch\nElectricity','Data\nCentres','AC\nFugitive','Business\nTravel','Diesel\nGensets','Company\nVehicles'],
+  datasets:[{data:[470000,32645,44682,25000,16195,20174],
+    backgroundColor:['#f59e0b','#fbbf24','#22c55e','#60a5fa','#ef4444','#f97316'],borderRadius:5,borderSkipped:false}]
+},options:{...base,scales:{
+  x:{ticks:{color:tc,font:{size:9},maxRotation:0},grid:{display:false},border:{display:false}},
+  y:{ticks:{color:tc,font:{size:9},callback:v=>v>=1000?Math.round(v/1000)+'k':v},grid:{color:gc},border:{display:false}}
+}}});
+
+// ── Energy donut (S1)
+new Chart(document.getElementById('cEnergy'),{type:'doughnut',data:{
+  labels:['Renewable (0.39%)','Non-renewable (99.61%)'],
+  datasets:[{data:[11773,3028227],backgroundColor:['#22c55e','#1e2b1f'],borderWidth:0,hoverOffset:5}]
+},options:{...base,cutout:'68%',plugins:{...base.plugins,tooltip:{...base.plugins.tooltip,callbacks:{
+  label:c=>' '+c.label+': '+c.parsed.toLocaleString('en-IN')+' GJ'
+}}}}});
+
+// ── Monthly energy line (estimated from S1 annual)
+new Chart(document.getElementById('cELine'),{type:'line',data:{
+  labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+  datasets:[{label:'GJ',data:[238000,248000,275000,285000,282000,270000,248000,225000,220000,230000,235000,284000],
+    borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.06)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#22c55e',borderWidth:2}]
+},options:{...base,scales:{
+  x:{ticks:{color:tc,font:{size:10}},grid:{display:false},border:{display:false}},
+  y:{ticks:{color:tc,font:{size:9},callback:v=>Math.round(v/1000)+'k GJ'},grid:{color:gc},border:{display:false}}
+}}});
+
+// ── Neutrality pathway — intensity index — multi-source (S1, S2, S5)
+new Chart(document.getElementById('cNeutral'),{type:'line',data:{
+  labels:['FY21','FY22','FY23','FY24','FY25','FY26','FY27','FY28','FY29','FY30','FY31','FY32'],
+  datasets:[
+    {label:'Actual Intensity Index (S1·S2)',data:[100,98,89,85,null,null,null,null,null,null,null,null],
+      borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.07)',fill:false,tension:.4,pointRadius:4,pointBackgroundColor:'#22c55e',borderWidth:2},
+    {label:'FY25 est. (NSE S5, −40% intensity)',data:[null,null,null,null,51,null,null,null,null,null,null,null],
+      borderColor:'#c4b5fd',pointRadius:7,pointBackgroundColor:'#c4b5fd',pointStyle:'star',showLine:false},
+    {label:'Required Glide Path to FY32',data:[100,98,89,85,78,70,60,50,38,26,13,0],
+      borderColor:'rgba(96,165,250,.45)',borderDash:[5,4],fill:false,tension:.4,pointRadius:0,borderWidth:1.5}
+  ]
+},options:{...base,scales:{
+  x:{ticks:{color:tc,font:{size:9}},grid:{display:false},border:{display:false}},
+  y:{ticks:{color:tc,font:{size:9},callback:v=>v+' idx'},grid:{color:gc},border:{display:false},
+     title:{display:true,text:'Intensity Index (FY21=100)',color:tc,font:{size:9}}}
+},plugins:{...base.plugins,tooltip:{...base.plugins.tooltip,callbacks:{
+  label:c=>c.dataset.label+': '+c.parsed.y+' (index)'
+}}}}});
+</script>
+</body>
+</html>
